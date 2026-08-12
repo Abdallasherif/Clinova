@@ -1,29 +1,41 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import axios from "axios";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+const axiosInstance = axios.create({
+  baseURL: `${API_URL}/api`
+});
+
+axiosInstance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+axiosInstance.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    throw new Error(
+      error.response?.data?.message ||
+        error.message ||
+        "Request failed. Please check the backend connection."
+    );
+  }
+);
 
 export async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem("token");
-
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
-
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+  if (options.method === "POST" && options.body) {
+    return axiosInstance.post(path, JSON.parse(options.body));
   }
-
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers
-  });
-
-  const data = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    throw new Error(data?.message || "Request failed");
+  if (options.method === "PUT" && options.body) {
+    return axiosInstance.put(path, JSON.parse(options.body));
   }
-
-  return data;
+  if (options.method === "DELETE") {
+    return axiosInstance.delete(path);
+  }
+  return axiosInstance.get(path);
 }
 
 export function saveSession(token, user) {
