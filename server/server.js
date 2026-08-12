@@ -23,6 +23,7 @@ const app = express();
 app.use(cors({
   origin: (origin, callback) => {
     const allowedOrigins = [
+      "https://clinova-six.vercel.app",
       "https://clinovaa-six.vercel.app",
       process.env.CLIENT_URL,
       process.env.FRONTEND_URL
