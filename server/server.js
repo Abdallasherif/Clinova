@@ -32,8 +32,9 @@ app.use(cors({
       !origin ||
       /^https?:\/\/localhost(:\d+)?$/.test(origin) ||
       /^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
+    const isVercelOrigin = /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin || "");
 
-    if (allowedOrigins.includes(origin) || isLocalDevOrigin) {
+    if (allowedOrigins.includes(origin) || isLocalDevOrigin || isVercelOrigin) {
       callback(null, true);
       return;
     }

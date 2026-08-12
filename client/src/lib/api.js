@@ -1,9 +1,9 @@
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 
 const axiosInstance = axios.create({
-  baseURL: `${API_URL}/api`
+  baseURL: API_URL ? `${API_URL}/api` : "/api"
 });
 
 axiosInstance.interceptors.request.use((config) => {
@@ -26,6 +26,10 @@ axiosInstance.interceptors.response.use(
 );
 
 export async function apiRequest(path, options = {}) {
+  if (!API_URL && !import.meta.env.DEV) {
+    throw new Error("VITE_API_URL is not configured for this deployment");
+  }
+
   if (options.method === "POST" && options.body) {
     return axiosInstance.post(path, JSON.parse(options.body));
   }
